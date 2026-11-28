@@ -1,5 +1,7 @@
 # Matriz de interpretações bíblicas
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Agrupe teses de leitura por questão e identifique quais têm apenas uma fonte cadastrada.
 
 ## Rodar
@@ -42,3 +44,9 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 ```bash
 cat exemplo.json | python app.py -
 ```
+
+## Código e roteiro de estudo
+
+Como representar fontes independentes para uma mesma tese sem inflar a contagem com duplicatas? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
