@@ -35,6 +35,22 @@ anotados. Questões sem teses nessa condição ficam fora da lista. Acentos
 equivalentes em textos colados de editores diferentes contam como a mesma
 grafia. Edições com nomes diferentes continuam separadas.
 
+## Pesquisar questões e filtrar por número de fontes
+
+Acrescente ao objeto JSON um campo opcional como `"pesquisa": "salvacao"`
+para selecionar questões cujo texto contenha o termo, sem diferença de
+maiúsculas ou acentos. A busca não altera a grafia registrada.
+
+Execute `python app.py exemplo.json --minimo-fontes 2` para listar apenas
+teses com pelo menos duas fontes distintas cadastradas. Vários localizadores
+da mesma fonte não aumentam essa quantidade. É possível combinar a pesquisa
+com o mínimo ou com `--fonte-unica`, mas não combinar as duas opções de
+quantidade entre si. Todos os filtros também se aplicam à saída `--csv`.
+
+No JSON, `teses_com_fonte_unica` conta as teses de fonte única nas questões
+selecionadas pela pesquisa **antes** do filtro de quantidade de fontes.
+Sem pesquisa, o indicador usa todas as questões.
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as teses com suas fontes e localizadores. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
