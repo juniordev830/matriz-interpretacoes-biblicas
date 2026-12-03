@@ -1,6 +1,6 @@
 'Agrupe teses de leitura por questão e identifique quais têm apenas uma fonte cadastrada.'
 
-from unicodedata import normalize
+from unicodedata import combining, normalize
 
 
 def texto(value):
@@ -9,9 +9,21 @@ def texto(value):
     return normalize("NFC", value.strip())
 
 
-def run(data, *, apenas_fonte_unica=False):
+def chave_pesquisa(valor):
+    return "".join(c for c in normalize("NFKD", texto(valor).casefold()) if not combining(c))
+
+
+def run(data, *, apenas_fonte_unica=False, minimo_fontes=None):
     if not isinstance(data, dict) or not isinstance(data.get("registros"), list):
         raise ValueError("O campo registros deve ser uma lista de fichas.")
+    if minimo_fontes is not None and (type(minimo_fontes) is not int or minimo_fontes < 1):
+        raise ValueError("O mínimo de fontes deve ser um inteiro positivo.")
+    if apenas_fonte_unica and minimo_fontes is not None:
+        raise ValueError("Escolha apenas um filtro de quantidade de fontes.")
+    pesquisa = data.get("pesquisa")
+    termo = chave_pesquisa(pesquisa) if pesquisa is not None else None
+    if termo == "":
+        raise ValueError("Use um termo de pesquisa não vazio.")
     questoes = {}
     for numero, item in enumerate(data["registros"], start=1):
         if not isinstance(item, dict):
@@ -23,10 +35,15 @@ def run(data, *, apenas_fonte_unica=False):
     matriz = {}
     unica = 0
     for questao, teses in questoes.items():
+        if termo is not None and termo not in chave_pesquisa(questao):
+            continue
         for tese, fontes in teses.items():
-            if len(fontes) == 1:
+            quantidade = len(fontes)
+            if quantidade == 1:
                 unica += 1
-            elif apenas_fonte_unica:
+            if (apenas_fonte_unica and quantidade != 1) or (
+                minimo_fontes is not None and quantidade < minimo_fontes
+            ):
                 continue
             ficha = {"tese": tese, "fontes": {f: sorted(locais) for f, locais in fontes.items()}}
             matriz.setdefault(questao, []).append(ficha)
@@ -61,7 +78,10 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--fonte-unica", action="store_true",
+    filtros = parser.add_mutually_exclusive_group()
+    filtros.add_argument("--minimo-fontes", type=int,
+                         help="Mostrar teses com pelo menos N fontes distintas cadastradas")
+    filtros.add_argument("--fonte-unica", action="store_true",
                         help="Mostrar apenas as teses com uma única fonte cadastrada")
     parser.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
     args = parser.parse_args()
@@ -79,7 +99,7 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, apenas_fonte_unica=args.fonte_unica)
+        result = run(data, apenas_fonte_unica=args.fonte_unica, minimo_fontes=args.minimo_fontes)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
