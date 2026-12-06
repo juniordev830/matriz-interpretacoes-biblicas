@@ -39,7 +39,10 @@ grafia. Edições com nomes diferentes continuam separadas.
 
 Acrescente ao objeto JSON um campo opcional como `"pesquisa": "salvacao"`
 para selecionar questões cujo texto contenha o termo, sem diferença de
-maiúsculas ou acentos. A busca não altera a grafia registrada.
+maiúsculas ou acentos. A busca não altera a grafia registrada. Para buscar
+sem editar o JSON, use `python app.py exemplo.json --pesquisa "união com Cristo"`.
+Quando informada, a opção da linha de comando prevalece sobre o campo do JSON.
+Veja a [especificação da busca na CLI](docs/specs/pesquisa-na-cli.md).
 
 Execute `python app.py exemplo.json --minimo-fontes 2` para listar apenas
 teses com pelo menos duas fontes distintas cadastradas. Vários localizadores

@@ -83,6 +83,7 @@ def main():
                          help="Mostrar teses com pelo menos N fontes distintas cadastradas")
     filtros.add_argument("--fonte-unica", action="store_true",
                         help="Mostrar apenas as teses com uma única fonte cadastrada")
+    parser.add_argument("--pesquisa", metavar="TERMO", help="Buscar questões sem distinguir caixa ou acentos")
     parser.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
     args = parser.parse_args()
 
@@ -99,6 +100,8 @@ def main():
             )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.pesquisa is not None:
+            data = {**data, "pesquisa": args.pesquisa}
         result = run(data, apenas_fonte_unica=args.fonte_unica, minimo_fontes=args.minimo_fontes)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
