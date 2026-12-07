@@ -78,6 +78,21 @@ def rejeitar_constante_json(constante):
 MAX_JSON_BYTES = 1_000_000
 
 
+def resumir(relatorio):
+    questoes = relatorio["questoes"]
+    fontes = set()
+    total_teses = 0
+    for teses in questoes.values():
+        total_teses += len(teses)
+        for ficha in teses:
+            fontes.update(ficha["fontes"])
+    return {
+        "total_questoes": len(questoes),
+        "total_teses": total_teses,
+        "total_fontes_distintas": len(fontes),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
@@ -88,7 +103,9 @@ def main():
                         help="Mostrar apenas as teses com uma única fonte cadastrada")
     parser.add_argument("--pesquisa", metavar="TERMO", help="Buscar questões sem distinguir caixa ou acentos")
     parser.add_argument("--cita-fonte", dest="fonte", metavar="NOME", help="Mostrar teses que citam a fonte cadastrada")
-    parser.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
+    formatos.add_argument("--resumo", action="store_true", help="Exportar só as contagens da seleção em JSON")
     args = parser.parse_args()
 
     try:
@@ -117,7 +134,8 @@ def main():
     if args.csv:
         escrever_csv(result, sys.stdout)
     else:
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        saida = resumir(result) if args.resumo else result
+        print(json.dumps(saida, ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
