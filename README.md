@@ -50,9 +50,14 @@ da mesma fonte não aumentam essa quantidade. É possível combinar a pesquisa
 com o mínimo ou com `--fonte-unica`, mas não combinar as duas opções de
 quantidade entre si. Todos os filtros também se aplicam à saída `--csv`.
 
-No JSON, `teses_com_fonte_unica` conta as teses de fonte única nas questões
-selecionadas pela pesquisa **antes** do filtro de quantidade de fontes.
-Sem pesquisa, o indicador usa todas as questões.
+Use `python app.py exemplo.json --cita-fonte "Nome da obra"` para mostrar apenas
+as teses que citam essa fonte. Informe o nome cadastrado, inclusive maiúsculas
+e acentos. Espaços nas bordas e formas Unicode equivalentes são normalizados.
+Cada tese mantém todas as suas fontes e seus localizadores. O filtro também
+funciona com pesquisa, limite de fontes e CSV.
+
+No JSON, `teses_com_fonte_unica` conta as teses de fonte única após os filtros
+de pesquisa e de fonte **antes** do filtro de quantidade de fontes.
 
 ## Exportação para planilha
 

@@ -54,6 +54,25 @@ class FiltrosCLI(unittest.TestCase):
         self.assertEqual([(l["tese"], l["fonte"]) for l in linhas],
                          [("Visão B", "Edição um"), ("Visão B", "Edição dois")])
 
+    def test_fonte_filtra_teses_sem_remover_as_demais_referencias(self):
+        saida = self.executar(
+            "--cita-fonte", normalize("NFD", "  Edição um  "),
+            "--pesquisa", "salvacao", "--minimo-fontes", "2", "--csv",
+        )
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        linhas = list(csv.DictReader(io.StringIO(saida.stdout), delimiter=";"))
+        self.assertEqual([(l["tese"], l["fonte"]) for l in linhas],
+                         [("Visão B", "Edição um"), ("Visão B", "Edição dois")])
+        relatorio = self.resultado("--cita-fonte", "Edição dois")
+        self.assertEqual(list(relatorio["questoes"]), ["A Salvação"])
+        self.assertEqual(relatorio["teses_com_fonte_unica"], 0)
+
+    def test_fonte_desconhecida_ou_vazia(self):
+        self.assertEqual(self.resultado("--cita-fonte", "Edição inexistente")["questoes"], {})
+        saida = self.executar("--cita-fonte", "   ")
+        self.assertEqual(saida.returncode, 2, saida.stderr)
+        self.assertEqual(saida.stdout, "")
+
     def test_rejeita_filtros_invalidos_sem_saida_parcial(self):
         for argumentos, dados in [
             (("--minimo-fontes", "0"), {}),
