@@ -59,6 +59,14 @@ funciona com pesquisa, limite de fontes e CSV.
 No JSON, `teses_com_fonte_unica` conta as teses de fonte única após os filtros
 de pesquisa e de fonte **antes** do filtro de quantidade de fontes.
 
+## Conferir a seleção sem exibir as fichas
+
+Use `python app.py exemplo.json --resumo` para imprimir só os totais de questões,
+teses e fontes distintas. A contagem usa a seleção após os filtros; uma fonte
+citada em várias teses conta uma vez. O relatório não inclui a referência nem o
+texto das fichas. Não combine `--resumo` com `--csv`.
+Veja a [especificação do resumo](docs/specs/resumo-na-cli.md).
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as teses com suas fontes e localizadores. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
