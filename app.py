@@ -13,13 +13,14 @@ def chave_pesquisa(valor):
     return "".join(c for c in normalize("NFKD", texto(valor).casefold()) if not combining(c))
 
 
-def run(data, *, apenas_fonte_unica=False, minimo_fontes=None):
+def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None):
     if not isinstance(data, dict) or not isinstance(data.get("registros"), list):
         raise ValueError("O campo registros deve ser uma lista de fichas.")
     if minimo_fontes is not None and (type(minimo_fontes) is not int or minimo_fontes < 1):
         raise ValueError("O mínimo de fontes deve ser um inteiro positivo.")
     if apenas_fonte_unica and minimo_fontes is not None:
         raise ValueError("Escolha apenas um filtro de quantidade de fontes.")
+    fonte_alvo = texto(fonte) if fonte is not None else None
     pesquisa = data.get("pesquisa")
     termo = chave_pesquisa(pesquisa) if pesquisa is not None else None
     if termo == "":
@@ -38,6 +39,8 @@ def run(data, *, apenas_fonte_unica=False, minimo_fontes=None):
         if termo is not None and termo not in chave_pesquisa(questao):
             continue
         for tese, fontes in teses.items():
+            if fonte_alvo is not None and fonte_alvo not in fontes:
+                continue
             quantidade = len(fontes)
             if quantidade == 1:
                 unica += 1
@@ -84,6 +87,7 @@ def main():
     filtros.add_argument("--fonte-unica", action="store_true",
                         help="Mostrar apenas as teses com uma única fonte cadastrada")
     parser.add_argument("--pesquisa", metavar="TERMO", help="Buscar questões sem distinguir caixa ou acentos")
+    parser.add_argument("--cita-fonte", dest="fonte", metavar="NOME", help="Mostrar teses que citam a fonte cadastrada")
     parser.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
     args = parser.parse_args()
 
@@ -102,7 +106,8 @@ def main():
             raise ValueError("A entrada deve ser um objeto JSON.")
         if args.pesquisa is not None:
             data = {**data, "pesquisa": args.pesquisa}
-        result = run(data, apenas_fonte_unica=args.fonte_unica, minimo_fontes=args.minimo_fontes)
+        result = run(data, apenas_fonte_unica=args.fonte_unica,
+                     minimo_fontes=args.minimo_fontes, fonte=args.fonte)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
