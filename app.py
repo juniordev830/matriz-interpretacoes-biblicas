@@ -3,14 +3,19 @@
 from unicodedata import combining, normalize
 
 
-def texto(value):
+def texto(value, *, campo="texto"):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
-    return normalize("NFC", value.strip())
+    normalizado = normalize("NFC", value.strip())
+    try:
+        normalizado.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(f"Texto Unicode inválido em {campo}.") from None
+    return normalizado
 
 
-def chave_pesquisa(valor):
-    return "".join(c for c in normalize("NFKD", texto(valor).casefold()) if not combining(c))
+def chave_pesquisa(valor, *, campo="pesquisa"):
+    return "".join(c for c in normalize("NFKD", texto(valor, campo=campo).casefold()) if not combining(c))
 
 
 def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca_tese=None):
@@ -20,18 +25,20 @@ def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca
         raise ValueError("O mínimo de fontes deve ser um inteiro positivo.")
     if apenas_fonte_unica and minimo_fontes is not None:
         raise ValueError("Escolha apenas um filtro de quantidade de fontes.")
-    fonte_alvo = texto(fonte) if fonte is not None else None
+    fonte_alvo = texto(fonte, campo="cita-fonte") if fonte is not None else None
     pesquisa = data.get("pesquisa")
     termo = chave_pesquisa(pesquisa) if pesquisa is not None else None
-    termo_tese = chave_pesquisa(busca_tese) if busca_tese is not None else None
+    termo_tese = chave_pesquisa(busca_tese, campo="busca-tese") if busca_tese is not None else None
     if termo == "" or termo_tese == "":
         raise ValueError("Use um termo de pesquisa não vazio.")
     questoes = {}
     for numero, item in enumerate(data["registros"], start=1):
         if not isinstance(item, dict):
             raise ValueError(f"A ficha {numero} deve ser um objeto.")
-        questao, tese = texto(item["questao"]), texto(item["tese"])
-        fonte, local = texto(item["fonte"]), texto(item["localizador"])
+        questao, tese, fonte, local = (
+            texto(item[campo], campo=f"{campo} da ficha {numero}")
+            for campo in ("questao", "tese", "fonte", "localizador")
+        )
         ficha = questoes.setdefault(questao, {}).setdefault(tese, {})
         ficha.setdefault(fonte, set()).add(local)
     matriz = {}
@@ -53,7 +60,7 @@ def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca
                 continue
             ficha = {"tese": tese, "fontes": {f: sorted(locais) for f, locais in fontes.items()}}
             matriz.setdefault(questao, []).append(ficha)
-    return {"referencia": texto(data["referencia"]), "questoes": matriz,
+    return {"referencia": texto(data["referencia"], campo="referencia"), "questoes": matriz,
             "teses_com_fonte_unica": unica}
 
 
