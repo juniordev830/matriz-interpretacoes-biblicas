@@ -56,6 +56,17 @@ e acentos. Espaços nas bordas e formas Unicode equivalentes são normalizados.
 Cada tese mantém todas as suas fontes e seus localizadores. O filtro também
 funciona com pesquisa, limite de fontes e CSV.
 
+Use `--sem-fonte NOME` para encontrar teses que ainda não citam uma obra.
+A comparação usa o nome cadastrado, com as mesmas regras de `--cita-fonte`.
+Combine os dois filtros para encontrar teses que citam uma obra, mas não outra:
+
+```bash
+python app.py exemplo.json --cita-fonte "Ficha fictícia A" --sem-fonte "Ficha fictícia B"
+```
+
+Os nomes precisam ser diferentes. O filtro mantém todas as referências das
+teses selecionadas e funciona também com `--resumo` e `--csv`.
+
 No JSON, `teses_com_fonte_unica` conta as teses de fonte única após os filtros
 de pesquisa e de fonte **antes** do filtro de quantidade de fontes.
 
