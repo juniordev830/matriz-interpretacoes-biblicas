@@ -73,9 +73,36 @@ class FiltrosCLI(unittest.TestCase):
         self.assertEqual(saida.returncode, 2, saida.stderr)
         self.assertEqual(saida.stdout, "")
 
+    def test_sem_fonte_omite_teses_inteiras_e_normaliza_nome(self):
+        relatorio = self.resultado("--sem-fonte", normalize("NFD", "  Edição dois  "))
+        teses = relatorio["questoes"]
+        self.assertEqual(teses["A Salvação"], [
+            {"tese": "Visão A", "fontes": {"Edição um": ["p. 1", "p. 2"]}},
+        ])
+        self.assertEqual(list(teses), ["A Salvação", "Outro tema"])
+        self.assertEqual(relatorio["teses_com_fonte_unica"], 2)
+
+    def test_sem_fonte_combina_com_fonte_presente_resumo_e_csv(self):
+        opcoes = ("--cita-fonte", "Edição um", "--sem-fonte", "Edição dois",
+                  "--pesquisa", "SALVACAO", "--fonte-unica")
+        self.assertEqual(self.resultado(*opcoes, "--resumo"),
+                         dict(total_questoes=1, total_teses=1, total_fontes_distintas=1))
+        saida = self.executar(*opcoes, "--csv")
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        linhas = list(csv.DictReader(io.StringIO(saida.stdout), delimiter=";"))
+        self.assertEqual([(l["tese"], l["fonte"], l["localizador"]) for l in linhas],
+                         [("Visão A", "Edição um", "p. 1"), ("Visão A", "Edição um", "p. 2")])
+
+    def test_sem_fonte_preserva_teses_quando_obra_e_ausente_ou_grafia_difere(self):
+        for fonte in ("Edição inexistente", "EDIÇÃO UM"):
+            with self.subTest(fonte=fonte):
+                self.assertEqual(self.resultado("--sem-fonte", fonte), self.resultado())
+
     def test_rejeita_filtros_invalidos_sem_saida_parcial(self):
         for argumentos, dados in [
             (("--minimo-fontes", "0"), {}),
+            (("--sem-fonte", " "), {}),
+            (("--cita-fonte", "Edição um", "--sem-fonte", normalize("NFD", " Edição um ")), {}),
             (("--minimo-fontes", "2", "--fonte-unica"), {}),
             ((), {"pesquisa": ""}),
             ((), {"pesquisa": 42}),

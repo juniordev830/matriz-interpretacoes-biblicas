@@ -18,7 +18,10 @@ def chave_pesquisa(valor, *, campo="pesquisa"):
     return "".join(c for c in normalize("NFKD", texto(valor, campo=campo).casefold()) if not combining(c))
 
 
-def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca_tese=None):
+def run(
+    data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None,
+    busca_tese=None, sem_fonte=None,
+):
     if not isinstance(data, dict) or not isinstance(data.get("registros"), list):
         raise ValueError("O campo registros deve ser uma lista de fichas.")
     if minimo_fontes is not None and (type(minimo_fontes) is not int or minimo_fontes < 1):
@@ -26,6 +29,9 @@ def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca
     if apenas_fonte_unica and minimo_fontes is not None:
         raise ValueError("Escolha apenas um filtro de quantidade de fontes.")
     fonte_alvo = texto(fonte, campo="cita-fonte") if fonte is not None else None
+    fonte_excluida = texto(sem_fonte, campo="sem-fonte") if sem_fonte is not None else None
+    if fonte_excluida is not None and fonte_alvo == fonte_excluida:
+        raise ValueError("--cita-fonte e --sem-fonte precisam indicar fontes diferentes.")
     pesquisa = data.get("pesquisa")
     termo = chave_pesquisa(pesquisa) if pesquisa is not None else None
     termo_tese = chave_pesquisa(busca_tese, campo="busca-tese") if busca_tese is not None else None
@@ -50,6 +56,8 @@ def run(data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None, busca
             if termo_tese is not None and termo_tese not in chave_pesquisa(tese):
                 continue
             if fonte_alvo is not None and fonte_alvo not in fontes:
+                continue
+            if fonte_excluida is not None and fonte_excluida in fontes:
                 continue
             quantidade = len(fontes)
             if quantidade == 1:
@@ -114,6 +122,7 @@ def main():
     parser.add_argument("--pesquisa", metavar="TERMO", help="Buscar questões sem distinguir caixa ou acentos")
     parser.add_argument("--busca-tese", metavar="TERMO", help="Buscar no texto das teses sem distinguir caixa ou acentos")
     parser.add_argument("--cita-fonte", dest="fonte", metavar="NOME", help="Mostrar teses que citam a fonte cadastrada")
+    parser.add_argument("--sem-fonte", metavar="NOME", help="Mostrar teses que não citam a fonte informada")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
     formatos.add_argument("--resumo", action="store_true", help="Exportar só as contagens da seleção em JSON")
@@ -135,7 +144,8 @@ def main():
         if args.pesquisa is not None:
             data = {**data, "pesquisa": args.pesquisa}
         result = run(data, apenas_fonte_unica=args.fonte_unica,
-                     minimo_fontes=args.minimo_fontes, fonte=args.fonte, busca_tese=args.busca_tese)
+                     minimo_fontes=args.minimo_fontes, fonte=args.fonte,
+                     busca_tese=args.busca_tese, sem_fonte=args.sem_fonte)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
