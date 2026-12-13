@@ -78,6 +78,14 @@ citada em várias teses conta uma vez. O relatório não inclui a referência ne
 texto das fichas. Não combine `--resumo` com `--csv`.
 Veja a [especificação do resumo](docs/specs/resumo-na-cli.md).
 
+Para conferir quais obras sustentam mais teses na seleção, execute
+`python app.py exemplo.json --resumo-fontes`. A lista JSON mostra o nome
+de cada fonte e quantas teses a citam, sem exibir o texto das fichas nem
+os localizadores. Vários localizadores de uma mesma fonte em uma tese contam
+uma vez. A ordem é decrescente pela contagem, com desempate pelo nome cadastrado.
+Os filtros continuam valendo; sem resultados, a saída é `[]`.
+Não combine com `--resumo` ou `--csv`.
+
 ## Exportação para planilha
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as teses com suas fontes e localizadores. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.

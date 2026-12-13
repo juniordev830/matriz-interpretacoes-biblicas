@@ -73,6 +73,7 @@ def run(
 
 
 import argparse
+from collections import Counter
 from contextlib import nullcontext
 import sys
 from relatorio_csv import escrever_csv
@@ -111,6 +112,19 @@ def resumir(relatorio):
     }
 
 
+def resumir_fontes(relatorio):
+    contagens = Counter(
+        fonte
+        for teses in relatorio["questoes"].values()
+        for ficha in teses
+        for fonte in ficha["fontes"]
+    )
+    return [
+        {"fonte": fonte, "total_teses": total}
+        for fonte, total in sorted(contagens.items(), key=lambda item: (-item[1], item[0]))
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
@@ -126,6 +140,8 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as teses com suas fontes e localizadores em CSV")
     formatos.add_argument("--resumo", action="store_true", help="Exportar só as contagens da seleção em JSON")
+    formatos.add_argument("--resumo-fontes", action="store_true",
+                          help="Contar quantas teses da seleção citam cada fonte")
     args = parser.parse_args()
 
     try:
@@ -155,7 +171,11 @@ def main():
     if args.csv:
         escrever_csv(result, sys.stdout)
     else:
-        saida = resumir(result) if args.resumo else result
+        saida = result
+        if args.resumo:
+            saida = resumir(result)
+        elif args.resumo_fontes:
+            saida = resumir_fontes(result)
         print(json.dumps(saida, ensure_ascii=False, indent=2, allow_nan=False))
 
 
