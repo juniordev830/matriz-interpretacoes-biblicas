@@ -20,13 +20,17 @@ def chave_pesquisa(valor, *, campo="pesquisa"):
 
 def run(
     data, *, apenas_fonte_unica=False, minimo_fontes=None, fonte=None,
-    busca_tese=None, sem_fonte=None,
+    busca_tese=None, sem_fonte=None, maximo_fontes=None,
 ):
     if not isinstance(data, dict) or not isinstance(data.get("registros"), list):
         raise ValueError("O campo registros deve ser uma lista de fichas.")
     if minimo_fontes is not None and (type(minimo_fontes) is not int or minimo_fontes < 1):
         raise ValueError("O mínimo de fontes deve ser um inteiro positivo.")
-    if apenas_fonte_unica and minimo_fontes is not None:
+    if maximo_fontes is not None and (type(maximo_fontes) is not int or maximo_fontes < 1):
+        raise ValueError("O máximo de fontes deve ser um inteiro positivo.")
+    if minimo_fontes is not None and maximo_fontes is not None and minimo_fontes > maximo_fontes:
+        raise ValueError("O mínimo de fontes não pode exceder o máximo.")
+    if apenas_fonte_unica and (minimo_fontes is not None or maximo_fontes is not None):
         raise ValueError("Escolha apenas um filtro de quantidade de fontes.")
     fonte_alvo = texto(fonte, campo="cita-fonte") if fonte is not None else None
     fonte_excluida = texto(sem_fonte, campo="sem-fonte") if sem_fonte is not None else None
@@ -62,8 +66,10 @@ def run(
             quantidade = len(fontes)
             if quantidade == 1:
                 unica += 1
-            if (apenas_fonte_unica and quantidade != 1) or (
-                minimo_fontes is not None and quantidade < minimo_fontes
+            if (
+                (apenas_fonte_unica and quantidade != 1)
+                or (minimo_fontes is not None and quantidade < minimo_fontes)
+                or (maximo_fontes is not None and quantidade > maximo_fontes)
             ):
                 continue
             ficha = {"tese": tese, "fontes": {f: sorted(locais) for f, locais in fontes.items()}}
@@ -133,6 +139,8 @@ def main():
                          help="Mostrar teses com pelo menos N fontes distintas cadastradas")
     filtros.add_argument("--fonte-unica", action="store_true",
                         help="Mostrar apenas as teses com uma única fonte cadastrada")
+    parser.add_argument("--maximo-fontes", type=int,
+                        help="Mostrar teses com até N fontes distintas cadastradas")
     parser.add_argument("--pesquisa", metavar="TERMO", help="Buscar questões sem distinguir caixa ou acentos")
     parser.add_argument("--busca-tese", metavar="TERMO", help="Buscar no texto das teses sem distinguir caixa ou acentos")
     parser.add_argument("--cita-fonte", dest="fonte", metavar="NOME", help="Mostrar teses que citam a fonte cadastrada")
@@ -161,7 +169,8 @@ def main():
             data = {**data, "pesquisa": args.pesquisa}
         result = run(data, apenas_fonte_unica=args.fonte_unica,
                      minimo_fontes=args.minimo_fontes, fonte=args.fonte,
-                     busca_tese=args.busca_tese, sem_fonte=args.sem_fonte)
+                     busca_tese=args.busca_tese, sem_fonte=args.sem_fonte,
+                     maximo_fontes=args.maximo_fontes)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
