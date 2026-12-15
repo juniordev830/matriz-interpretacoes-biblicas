@@ -44,6 +44,12 @@ sem editar o JSON, use `python app.py exemplo.json --pesquisa "união com Cristo
 Quando informada, a opção da linha de comando prevalece sobre o campo do JSON.
 Veja a [especificação da busca na CLI](docs/specs/pesquisa-na-cli.md).
 
+Para priorizar teses a revisar, use `--maximo-fontes 2` para seleção de até duas
+fontes distintas. Combine com `--minimo-fontes` para um intervalo inclusivo,
+por exemplo `python app.py exemplo.json --minimo-fontes 2 --maximo-fontes 3`.
+Os limites são positivos, não combinam com `--fonte-unica` e também se aplicam
+a CSV e aos resumos. O número de fontes não indica a qualidade da tese.
+
 Execute `python app.py exemplo.json --minimo-fontes 2` para listar apenas
 teses com pelo menos duas fontes distintas cadastradas. Vários localizadores
 da mesma fonte não aumentam essa quantidade. É possível combinar a pesquisa

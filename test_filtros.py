@@ -47,6 +47,23 @@ class FiltrosCLI(unittest.TestCase):
         self.assertEqual(relatorio["teses_com_fonte_unica"], 1)
         self.assertEqual(self.resultado("--minimo-fontes", "3")["questoes"], {})
 
+    def test_maximo_fontes_conta_fontes_distintas_e_combina_com_minimo(self):
+        pequenas = self.resultado("--maximo-fontes", "1", pesquisa="salvacao")
+        self.assertEqual([t["tese"] for t in pequenas["questoes"]["A Salvação"]], ["Visão A"])
+        intervalo = self.resultado("--minimo-fontes", "2", "--maximo-fontes", "2", "--resumo")
+        self.assertEqual(intervalo, dict(total_questoes=1, total_teses=1, total_fontes_distintas=2))
+
+    def test_maximo_rejeita_zero_intervalo_invertido_e_fonte_unica(self):
+        for opcoes in (
+            ("--maximo-fontes", "0"),
+            ("--minimo-fontes", "2", "--maximo-fontes", "1"),
+            ("--maximo-fontes", "2", "--fonte-unica"),
+        ):
+            with self.subTest(opcoes=opcoes):
+                saida = self.executar(*opcoes)
+                self.assertEqual(saida.returncode, 2)
+                self.assertEqual(saida.stdout, "")
+
     def test_minimo_csv_combinado_com_a_pesquisa(self):
         saida = self.executar("--minimo-fontes", "2", "--csv", pesquisa="salvacao")
         self.assertEqual(saida.returncode, 0, saida.stderr)
