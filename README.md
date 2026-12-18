@@ -4,6 +4,32 @@
 
 Agrupe teses de leitura por questão e identifique quais têm apenas uma fonte cadastrada.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+A matriz agrupa as teses e conta fontes a partir das anotações fornecidas. Esses totais ajudam a escolher o que pesquisar, mas não medem a validade de uma interpretação.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    I("Anotações de teste<br/>exemplo.json")
+    C("Entrada e filtros da CLI<br/>app.py · main")
+    R("Teses, questões e fontes<br/>app.py · run")
+    S("Relatório e resumos JSON<br/>app.py")
+    E("Exportação tabular<br/>relatorio_csv.py")
+    I -->|"fornece questões e fontes"| C
+    C -->|"valida e aplica os filtros"| R
+    R -->|"organiza teses e contagens"| S
+    R -->|"fornece linhas para o CSV"| E
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class I,C,R,S,E card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e dados: [`exemplo.json`](exemplo.json) · [`app.py`](app.py) · [`relatorio_csv.py`](relatorio_csv.py).
+
 ## Rodar
 
 Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
