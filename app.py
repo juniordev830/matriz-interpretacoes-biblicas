@@ -15,7 +15,9 @@ def texto(value, *, campo="texto"):
 
 
 def chave_pesquisa(valor, *, campo="pesquisa"):
-    return "".join(c for c in normalize("NFKD", texto(valor, campo=campo).casefold()) if not combining(c))
+    decomposto = normalize("NFKD", texto(valor, campo=campo).casefold())
+    sem_acentos = "".join(c for c in decomposto if not combining(c))
+    return " ".join(sem_acentos.split())
 
 
 def run(
