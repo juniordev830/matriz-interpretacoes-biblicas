@@ -56,3 +56,17 @@ class PesquisaCliTests(unittest.TestCase):
         self.assertEqual(vazio.returncode, 2, vazio.stderr)
         self.assertIn("não vazio", vazio.stderr)
         self.assertEqual(vazio.stdout, "")
+
+    def test_busca_compacta_espacos_e_quebras_de_linha(self):
+        resultado = self.cli("--pesquisa", "união\u00a0com\n Cristo",
+                             "--busca-tese", "tese\t A")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        questoes = json.loads(resultado.stdout)["questoes"]
+        self.assertEqual([t["tese"] for t in questoes["União com Cristo"]], ["Tese A"])
+
+    def test_busca_rejeita_termo_sem_texto_apos_normalizar(self):
+        for opcao in ("--pesquisa", "--busca-tese"):
+            with self.subTest(opcao=opcao):
+                resultado = self.cli(opcao, "\u0301 \u0301")
+                self.assertEqual((resultado.returncode, resultado.stdout), (2, ""))
+                self.assertIn("não vazio", resultado.stderr)

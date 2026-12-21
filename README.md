@@ -65,7 +65,8 @@ grafia. Edições com nomes diferentes continuam separadas.
 
 Acrescente ao objeto JSON um campo opcional como `"pesquisa": "salvacao"`
 para selecionar questões cujo texto contenha o termo, sem diferença de
-maiúsculas ou acentos. A busca não altera a grafia registrada. Para buscar
+maiúsculas ou acentos. Nas buscas de questões e teses, quebras de linha e
+espaços consecutivos valem como um espaço. A busca não altera o texto registrado. Para buscar
 sem editar o JSON, use `python app.py exemplo.json --pesquisa "união com Cristo"`.
 Quando informada, a opção da linha de comando prevalece sobre o campo do JSON.
 Veja a [especificação da busca na CLI](docs/specs/pesquisa-na-cli.md).
