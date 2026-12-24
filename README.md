@@ -49,7 +49,15 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão local 0.1.1 por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+
+A distribuição é de código-fonte para Python 3.10+, sob [MIT](LICENSE),
+com exemplo fictício, sem conteúdo de comentários ou traduções bíblicas.
+Consulte o [guia de distribuição, privacidade e recuperação](docs/RELEASE.md)
+para reconstruir o ZIP, verificar SHA-256, executar o benchmark e reverter
+a versão sem alterar suas fichas. Use `python app.py --version` para conferir
+a versão. O limite de entrada é 1 MB (1.000.000 bytes), e somente arquivos
+regulares ou stdin são aceitos. A CLI não modifica a entrada nem usa a rede.
 
 A contagem considera os nomes de fontes informados; não verifica independência editorial nem valida conclusões teológicas.
 
@@ -70,6 +78,8 @@ espaços consecutivos valem como um espaço. A busca não altera o texto registr
 sem editar o JSON, use `python app.py exemplo.json --pesquisa "união com Cristo"`.
 Quando informada, a opção da linha de comando prevalece sobre o campo do JSON.
 Veja a [especificação da busca na CLI](docs/specs/pesquisa-na-cli.md).
+Para pesquisar no texto das teses, use `--busca-tese TERMO`
+([especificação](docs/PESQUISA-DE-TESES.md)).
 
 Para priorizar teses a revisar, use `--maximo-fontes 2` para seleção de até duas
 fontes distintas. Combine com `--minimo-fontes` para um intervalo inclusivo,
@@ -121,7 +131,7 @@ Não combine com `--resumo` ou `--csv`.
 
 ## Exportação para planilha
 
-Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as teses com suas fontes e localizadores. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
+Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as teses com suas fontes e localizadores. Use um caminho de saída distinto da entrada: o shell pode truncar um arquivo antes de iniciar o programa. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
